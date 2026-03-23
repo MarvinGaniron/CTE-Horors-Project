@@ -2,9 +2,7 @@ import gradio as gr
 from conversation import get_next_question, build_prompt
 from rag_pipeline import search_programs, ask_ollama, build_vector_store
  
-# -------------------------------------------------------
-# STEP 1: Build the vector store when the app starts
-# -------------------------------------------------------
+
 # This loads your CSV into ChromaDB if it hasn't been done yet.
 # If ChromaDB already has data it will skip this automatically.
 print("Starting UH Pathfinder AI...")
@@ -17,10 +15,8 @@ except Exception as e:
     exit(1)
  
  
-# -------------------------------------------------------
-# STEP 2: The main chat function
-# -------------------------------------------------------
- 
+# The main chat function
+
 def chat(user_message, history, answers, step):
     """
     This function runs every time the student sends a message.
@@ -79,9 +75,8 @@ def chat(user_message, history, answers, step):
         # Replace the "searching" message with the actual recommendation
         history[-1]["content"] = recommendation
  
-# -------------------------------------------------------
-# STEP 3: Reset function to start a new conversation
-# -------------------------------------------------------
+# Reset function to start a new conversation
+
  
 def reset_conversation():
     """
@@ -90,10 +85,8 @@ def reset_conversation():
     initial_history = [{"role": "assistant", "content": get_next_question(0)}]
     return initial_history, [], 0
  
- 
-# -------------------------------------------------------
-# STEP 4: Build the Gradio UI
-# -------------------------------------------------------
+
+# Build the Gradio UI
  
 with gr.Blocks(
     title="UH Pathfinder AI"
@@ -141,7 +134,7 @@ with gr.Blocks(
     gr.Markdown(
         """
         <div class="header-text">
-            <h1>🌺 UH Pathfinder AI</h1>
+            <h1>UH Pathfinder AI</h1>
             <h3>Discover Your Educational Pathway at the University of Hawaiʻi</h3>
             <p>Answer a few questions and I'll recommend the best UH programs for your goals.</p>
         </div>
@@ -237,9 +230,7 @@ with gr.Blocks(
     )
  
  
-# -------------------------------------------------------
-# STEP 5: Launch the app
-# -------------------------------------------------------
+# Launch the app
  
 if __name__ == "__main__":
     demo.launch(

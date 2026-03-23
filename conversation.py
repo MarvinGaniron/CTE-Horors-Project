@@ -94,9 +94,7 @@ QUESTIONS = [
 ]
  
  
-# -------------------------------------------------------
-# STEP 2: Get the Next Question
-# -------------------------------------------------------
+# Get the Next Question
  
 def get_next_question(step):
     """
@@ -116,9 +114,8 @@ def get_next_question(step):
     return None
  
  
-# -------------------------------------------------------
-# STEP 3: Build the Final Prompt for Ollama
-# -------------------------------------------------------
+# Build the Final Prompt for Ollama
+
  
 def build_prompt(answers, catalog_data):
     """
@@ -199,9 +196,8 @@ UH is here to help them succeed!
     return prompt
  
  
-# -------------------------------------------------------
-# STEP 4: Quick Test — Run This File Directly to Test
-# -------------------------------------------------------
+# Quick Test — Run This File Directly to Test
+
 # When you run: python conversation.py
 # It will print all 6 questions so you can check they look right.
  
