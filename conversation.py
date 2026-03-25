@@ -1,7 +1,7 @@
 QUESTIONS = [
     # Question 1 — Education Level
     (
-        "👋 Welcome to UH Pathfinder AI!\n\n"
+        "Welcome to UH Pathfinder AI!\n\n"
         "I'm here to help you find the perfect University of Hawaiʻi program "
         "for your goals. I'll ask you 6 quick questions and then recommend "
         "the best UH programs for you!\n\n"
@@ -93,9 +93,9 @@ QUESTIONS = [
     ),
 ]
  
- 
+
 # Get the Next Question
- 
+
 def get_next_question(step):
     """
     Returns the question for the current step.
@@ -113,9 +113,8 @@ def get_next_question(step):
         return QUESTIONS[step]
     return None
  
- 
-# Build the Final Prompt for Ollama
 
+# Build the Final Prompt for Ollama
  
 def build_prompt(answers, catalog_data):
     """
@@ -196,6 +195,7 @@ UH is here to help them succeed!
     return prompt
  
  
+
 # Quick Test — Run This File Directly to Test
 
 # When you run: python conversation.py

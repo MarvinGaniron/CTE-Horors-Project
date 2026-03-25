@@ -7,9 +7,9 @@ import json
 import chromadb
 from chromadb.utils import embedding_functions
  
-
-# Load UH Catalog Data from CSV
-
+# -------------------------------------------------------
+# STEP 1: Load UH Catalog Data from CSV
+# -------------------------------------------------------
  
 def load_catalog(filepath=None):
     """
@@ -53,10 +53,10 @@ def format_program_as_text(program):
         f"Requirements: {program.get('requirements', 'N/A')}\n"
     )
  
- 
+
 
 # Set Up ChromaDB and Store the Catalog
-
+ 
 # Create a ChromaDB client that saves data locally in a folder called 'chroma_db'
 chroma_client = chromadb.PersistentClient(path="chroma_db")
  
@@ -117,7 +117,6 @@ def build_vector_store():
  
 
 # Search the Catalog Based on Student Profile
-
  
 def search_programs(answers):
     """
@@ -160,7 +159,7 @@ def search_programs(answers):
  
 
 # Send the Prompt to Ollama and Get a Response
-
+ 
 def ask_ollama(prompt, model="llama3"):
     """
     Sends a prompt to the locally running Ollama (llama3 model by default)

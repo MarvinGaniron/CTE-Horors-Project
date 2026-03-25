@@ -3,6 +3,8 @@ from conversation import get_next_question, build_prompt
 from rag_pipeline import search_programs, ask_ollama, build_vector_store
  
 
+# Build the vector store when the app starts
+
 # This loads your CSV into ChromaDB if it hasn't been done yet.
 # If ChromaDB already has data it will skip this automatically.
 print("Starting UH Pathfinder AI...")
@@ -15,8 +17,9 @@ except Exception as e:
     exit(1)
  
  
-# The main chat function
+# main chat function
 
+ 
 def chat(user_message, history, answers, step):
     """
     This function runs every time the student sends a message.
@@ -74,9 +77,11 @@ def chat(user_message, history, answers, step):
 
         # Replace the "searching" message with the actual recommendation
         history[-1]["content"] = recommendation
- 
-# Reset function to start a new conversation
 
+    return "", history, answers, step
+ 
+
+# Reset function to start a new conversation
  
 def reset_conversation():
     """
@@ -84,6 +89,7 @@ def reset_conversation():
     """
     initial_history = [{"role": "assistant", "content": get_next_question(0)}]
     return initial_history, [], 0
+ 
  
 
 # Build the Gradio UI
@@ -198,7 +204,7 @@ with gr.Blocks(
         outputs=[progress]
     )
  
-    # --- Wire up pressing Enter to also send ---
+    # --- pressing Enter to also send ---
     msg.submit(
         fn=chat,
         inputs=[msg, chatbot, answers_state, step_state],
@@ -209,7 +215,7 @@ with gr.Blocks(
         outputs=[progress]
     )
  
-    # --- Wire up the Reset button ---
+    # --- Reset button ---
     reset_btn.click(
         fn=reset_conversation,
         inputs=[],
@@ -230,7 +236,9 @@ with gr.Blocks(
     )
  
  
+
 # Launch the app
+
  
 if __name__ == "__main__":
     demo.launch(
