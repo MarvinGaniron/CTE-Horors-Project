@@ -7,9 +7,9 @@ import json
 import chromadb
 from chromadb.utils import embedding_functions
  
-# -------------------------------------------------------
-# STEP 1: Load UH Catalog Data from CSV
-# -------------------------------------------------------
+
+# Load UH Catalog Data from CSV
+
  
 def load_catalog(filepath=None):
     """
