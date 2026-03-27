@@ -1,10 +1,10 @@
 import gradio as gr
-from conversation import get_next_question, build_prompt
+from conversation import get_next_question, build_prompt, QUESTIONS
 from rag_pipeline import search_programs, ask_ollama, build_vector_store
  
-
+ 
 # Build the vector store when the app starts
-
+ 
 # This loads your CSV into ChromaDB if it hasn't been done yet.
 # If ChromaDB already has data it will skip this automatically.
 print("Starting UH Pathfinder AI...")
@@ -18,7 +18,7 @@ except Exception as e:
  
  
 # main chat function
-
+ 
  
 def chat(user_message, history, answers, step):
     """
@@ -51,36 +51,64 @@ def chat(user_message, history, answers, step):
     if next_question:
         # Still collecting answers — ask the next question
         response = next_question
-        # Add the exchange to history
         history = history + [
             {"role": "user", "content": user_message},
             {"role": "assistant", "content": response}
         ]
-    else:
-        # All 6 questions answered — now search catalog and get recommendation
+ 
+    elif step == len(QUESTIONS):
+        # Just finished all 6 questions — give recommendation
         response = "Great! Let me search the UH catalog for the best programs for you... 🔍"
-
+ 
         # Add the "searching" message to history first
         history = history + [
             {"role": "user", "content": user_message},
             {"role": "assistant", "content": response}
         ]
-
+ 
         # Search ChromaDB for matching programs
         catalog_matches = search_programs(answers)
-
+ 
         # Build the full prompt with student profile + matching programs
         prompt = build_prompt(answers, catalog_matches)
-
+ 
         # Send to Ollama and get the recommendation
         recommendation = ask_ollama(prompt)
-
+ 
         # Replace the "searching" message with the actual recommendation
         history[-1]["content"] = recommendation
-
+ 
+    else:
+        # ✅ Follow up questions after recommendation
+        # The student already got their recommendation and is asking more questions
+        # We use their full profile as context so answers stay relevant
+        follow_up_prompt = f"""
+You are UH Pathfinder AI, a friendly educational advisor for the
+University of Hawaiʻi system.
+ 
+Here is the student's profile:
+- Education Level: {answers[0]}
+- Background: {answers[1]}
+- Skills: {answers[2]}
+- Interests: {answers[3]}
+- Dream Job: {answers[4]}
+- Preferences: {answers[5]}
+ 
+The student already received UH program recommendations and now
+has a follow up question. Please answer it helpfully and
+encourage them on their educational journey.
+ 
+Student follow up question: {user_message}
+"""
+        response = ask_ollama(follow_up_prompt)
+        history = history + [
+            {"role": "user", "content": user_message},
+            {"role": "assistant", "content": response}
+        ]
+ 
     return "", history, answers, step
  
-
+ 
 # Reset function to start a new conversation
  
 def reset_conversation():
@@ -91,11 +119,12 @@ def reset_conversation():
     return initial_history, [], 0
  
  
-
+ 
 # Build the Gradio UI
  
 with gr.Blocks(
-    title="UH Pathfinder AI"
+    title="UH Pathfinder AI",
+    
 ) as demo:
     theme = gr.themes.Soft(
         primary_hue="green",
@@ -135,7 +164,7 @@ with gr.Blocks(
             padding: 10px;
         }
     """
-
+ 
     # --- Header ---
     gr.Markdown(
         """
@@ -149,12 +178,12 @@ with gr.Blocks(
  
     # --- Chatbot display ---
     chatbot = gr.Chatbot(
-        value=[{"role": "assistant", "content": get_next_question(0)}],  # Start with Question 1
+        value=[{"role": "assistant", "content": get_next_question(0)}],
         label="UH Pathfinder",
         height=500,
         avatar_images=(
-            None,           # Student avatar (None = default)
-            "https://manoa.hawaii.edu/wp/wp-content/uploads/2020/08/UHM_Logo_RGB_Square.png"  # UH logo
+            None,
+            "https://manoa.hawaii.edu/wp/wp-content/uploads/2020/08/UHM_Logo_RGB_Square.png"
         )
     )
  
@@ -172,13 +201,12 @@ with gr.Blocks(
         reset_btn = gr.Button("🔄 Start Over", elem_id="reset_btn", scale=1)
  
     # --- Hidden state variables to track conversation ---
-    answers_state = gr.State([])   # Stores student's answers
-    step_state = gr.State(0)       # Tracks which question we're on
+    answers_state = gr.State([])
+    step_state = gr.State(0)
  
     # --- Progress indicator ---
     progress = gr.Markdown("**Step 1 of 6:** Tell me about your education level")
  
-    # Update progress text based on step
     def update_progress(step):
         steps = [
             "**Step 1 of 6:** Tell me about your education level",
@@ -187,11 +215,12 @@ with gr.Blocks(
             "**Step 4 of 6:** Tell me about your interests",
             "**Step 5 of 6:** Tell me about your dream job",
             "**Step 6 of 6:** Tell me about your preferences",
-            "✅ **Your recommendations are ready!**"
+            "✅ **Your recommendations are ready! Feel free to ask any follow up questions.**"
         ]
         if step < len(steps):
             return steps[step]
-        return "✅ **Your recommendations are ready!**"
+        # Stay on the last message for all follow up questions
+        return "✅ **Your recommendations are ready! Feel free to ask any follow up questions.**"
  
     # --- Wire up the Send button ---
     send_btn.click(
@@ -235,16 +264,12 @@ with gr.Blocks(
         """
     )
  
- 
-
-# Launch the app
-
- 
 if __name__ == "__main__":
     demo.launch(
-        share=False,       # Set to True to get a public link to share with judges
-        inbrowser=True,    # Automatically opens in your browser
-        server_port=7860,  # The port the app runs on (http://localhost:7860)
+        share=False,
+        inbrowser=True,
+        server_port=7860,
         theme=theme,
         css=css
     )
+ 
